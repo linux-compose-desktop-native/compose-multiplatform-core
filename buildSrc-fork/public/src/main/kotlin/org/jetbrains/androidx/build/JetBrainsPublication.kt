@@ -121,6 +121,10 @@ object JetBrainsPublication {
             ComposeComponent(":navigation3:navigation3-ui"),
         ),
         "NAVIGATION_EVENT" to listOf(
+            // navigationevent-compose depends on navigationevent, so the latter has to
+            // be published too. Unregistered, it fell back to a Gradle-default group and
+            // a version of "unspecified", which is unresolvable as a coordinate.
+            ComposeComponent(":navigationevent:navigationevent", supportedPlatforms = ComposePlatforms.ALL),
             ComposeComponent(":navigationevent:navigationevent-compose", supportedPlatforms = ComposePlatforms.ALL),
         ),
         "SAVEDSTATE" to listOf(
@@ -202,7 +206,9 @@ class JetBrainsVersions(val libraryToVersion: Map<String, String>) : Serializabl
     }
 
     fun versionOf(libraryName: String?): String {
-        return libraryName?.let(libraryToVersion::get) ?: "9999.0.0-SNAPSHOT"
+        // Fork default. Distinct from any upstream Compose Multiplatform release so
+        // these artifacts can never resolve in place of JetBrains' own publications.
+        return libraryName?.let(libraryToVersion::get) ?: "0.1.0-lcdn"
     }
 }
 

@@ -1,0 +1,83 @@
+/*
+ * Copyright 2025 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * Fork build file.
+ *
+ * navigationevent-compose has an api dependency on this module, so consumers of
+ * the Compose UI Linux artifacts need it published too. Without JetBrainsAndroidXPlugin
+ * the coordinates are never rewritten, and the module publishes as
+ * compose-multiplatform-core.navigationevent:navigationevent-linuxx64:unspecified,
+ * which cannot be resolved as a dependency.
+ */
+
+import androidx.build.SoftwareType
+import androidx.build.PlatformIdentifier
+
+plugins {
+    // No AndroidXComposePlugin here: this module has no Compose runtime dependency,
+    // and the Compose compiler fails the build when it cannot find one.
+    id("AndroidXPlugin")
+    id("JetBrainsAndroidXPlugin")
+}
+
+androidXMultiplatform {
+    // Deliberately not redirect()-ed to androidx.navigationevent. A redirected module
+    // publishes a stub that defers to Google's artifact, and Google does not publish
+    // navigationevent for linuxX64 — the stub links, then fails at runtime with an
+    // IR linkage error for NavigationEventDispatcherOwner. This has to be fork-built.
+    androidLibrary {
+        compileSdk = 36
+        namespace = "androidx.navigationevent"
+        androidResources.enable = true
+    }
+    desktop()
+    mac()
+    linux()
+    ios()
+    watchos()
+    tvos()
+    mingwX64()
+    js()
+    wasmJs()
+
+    defaultPlatform(PlatformIdentifier.ANDROID)
+
+    sourceSets {
+        configureEach {
+            languageSettings.optIn("kotlin.contracts.ExperimentalContracts")
+        }
+
+        commonMain.dependencies {
+            implementation(libs.kotlinCoroutinesCore)
+            api("androidx.annotation:annotation:1.9.1")
+            api("androidx.compose.runtime:runtime-annotation:1.9.0")
+            implementation("androidx.collection:collection:1.5.0")
+        }
+
+        nativeMain.dependencies {
+            implementation(libs.atomicFu)
+        }
+    }
+}
+
+androidx {
+    name = "Navigation Event"
+    type = SoftwareType.PUBLISHED_LIBRARY_ONLY_USED_BY_KOTLIN_CONSUMERS
+    inceptionYear = "2025"
+    description = "Provides APIs to easily intercept platform navigation events, including " +
+            "swipes and clicks, to provide a consistent API surface for handling these events."
+}
