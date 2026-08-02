@@ -58,6 +58,7 @@ androidXMultiplatform {
         }
     }
     desktop()
+    linux()
     mac()
     ios()
     js()
@@ -201,7 +202,7 @@ androidXMultiplatform {
                 api(project(":compose:ui:ui-skiko"))
                 implementation(libs.atomicFu)
 
-                implementation("org.jetbrains.androidx.navigationevent:navigationevent-compose:1.1.0")
+                implementation(project(":navigationevent:navigationevent-compose"))
                 implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVersion")
                 implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycleVersion")
             }
@@ -257,6 +258,11 @@ androidXMultiplatform {
 
         nativeMain {
             dependsOn(nonJvmMain)
+        }
+
+        linuxMain {
+            kotlin.srcDir("src/webMain/kotlin/androidx/compose/ui/input/key")
+            kotlin.exclude("**/KeyEvent.web.kt")
         }
 
         nativeTest {

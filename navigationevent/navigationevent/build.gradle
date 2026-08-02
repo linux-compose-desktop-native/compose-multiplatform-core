@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.konan.target.Family
 
 plugins {
     id("AndroidXPlugin")
+    id("maven-publish")
 }
 
 androidXMultiplatform {
