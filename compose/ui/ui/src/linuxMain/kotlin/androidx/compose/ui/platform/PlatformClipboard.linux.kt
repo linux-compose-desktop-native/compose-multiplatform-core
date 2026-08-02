@@ -12,8 +12,38 @@ actual class ClipEntry(val text: String?) {
         get() = error("ClipMetadata does not expose fields on this platform")
 }
 
+/**
+ * Text clipboard backed by the windowing system.
+ *
+ * Compose has no way to reach the system clipboard on Linux by itself, so the
+ * host installs an implementation through [installPlatformClipboardText]. Until
+ * it does, clipboard access falls back to a process-local buffer so that copy
+ * and paste still behave consistently within the application.
+ */
+@ExperimentalComposeUiApi
+interface PlatformClipboardText {
+    fun getText(): String?
+
+    fun setText(text: String?)
+}
+
+@ExperimentalComposeUiApi
+fun installPlatformClipboardText(clipboard: PlatformClipboardText?) {
+    LinuxClipboardState.installed = clipboard
+}
+
 private object LinuxClipboardState {
-    var text: String? = null
+    @OptIn(ExperimentalComposeUiApi::class) var installed: PlatformClipboardText? = null
+
+    private var fallback: String? = null
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    var text: String?
+        get() = installed?.getText() ?: fallback
+        set(value) {
+            val target = installed
+            if (target != null) target.setText(value) else fallback = value
+        }
 }
 
 @Suppress("DEPRECATION")
