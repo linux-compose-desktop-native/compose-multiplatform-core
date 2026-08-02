@@ -342,7 +342,7 @@ internal class SkiaBackedPath(
     }
 
     override fun addArcRad(oval: Rect, startAngleRadians: Float, sweepAngleRadians: Float) {
-        addArc(oval, degrees(startAngleRadians), degrees(sweepAngleRadians))
+        addArc(oval, skiaDegrees(startAngleRadians), skiaDegrees(sweepAngleRadians))
     }
 
     override fun addArc(oval: Rect, startAngleDegrees: Float, sweepAngleDegrees: Float) = mutatePath {
