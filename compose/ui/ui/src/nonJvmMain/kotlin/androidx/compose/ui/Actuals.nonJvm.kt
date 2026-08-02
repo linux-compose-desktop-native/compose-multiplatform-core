@@ -21,6 +21,14 @@ import androidx.compose.ui.platform.InspectorInfo
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 
+private var installedPostDelayedDispatcher: CoroutineContext? = null
+
+/** Installs the UI dispatcher used by delayed Compose callbacks on native hosts. */
+@InternalComposeUiApi
+fun installPostDelayedDispatcher(dispatcher: CoroutineContext) {
+    installedPostDelayedDispatcher = dispatcher
+}
+
 internal actual fun classKeyForObject(a: Any): Any {
     return a::class
 }
@@ -34,4 +42,4 @@ internal actual fun InspectorInfo.tryPopulateReflectively(
 }
 
 internal actual val PostDelayedDispatcher: CoroutineContext
-    get() = Dispatchers.Main
+    get() = installedPostDelayedDispatcher ?: Dispatchers.Main
